@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Programme — Force &amp; Équilibre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#20241f;
+    --ink-soft:#3a413a;
+    --paper:#f2eee3;
+    --paper-dim:#e8e2d2;
+    --sage:#6e8a72;
+    --sage-deep:#4f6754;
+    --gold:#c99a2e;
+    --gold-soft:#e4c778;
+    --clay:#a34b33;
+    --line:rgba(32,36,31,0.12);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family:'Bricolage Grotesque',sans-serif;
+    letter-spacing:-0.01em;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    background:var(--ink);
+    color:var(--paper);
+    padding:2.6rem 1.4rem 2.2rem;
+    position:relative;
+    overflow:hidden;
+  }
+  .hero-eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    margin:0 0 0.6rem;
+  }
+  .hero h1{
+    font-size:clamp(1.9rem, 6vw, 2.7rem);
+    font-weight:700;
+    margin:0 0 0.5rem;
+    line-height:1.05;
+  }
+  .hero p{
+    font-size:0.98rem;
+    color:#cfd4c8;
+    max-width:34rem;
+    margin:0 0 1.6rem;
+    line-height:1.5;
+  }
+
+  /* Barbell signature */
+  .barbell-wrap{margin-top:1.2rem;}
+  .barbell-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.7rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:#9aa398;
+    margin-bottom:0.55rem;
+  }
+  .barbell{
+    display:flex;
+    align-items:center;
+    gap:0;
+  }
+  .plate{
+    width:44px;height:44px;border-radius:50%;
+    border:3px solid #545c50;
+    background:transparent;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    transition:all .5s cubic-bezier(.2,.9,.3,1.3);
+    position:relative;
+  }
+  .plate.done{
+    background:var(--gold);
+    border-color:var(--gold-soft);
+    box-shadow:0 0 0 4px rgba(201,154,46,0.18);
+  }
+  .plate span{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.62rem;
+    color:#545c50;
+  }
+  .plate.done span{color:var(--ink);font-weight:600;}
+  .bar-rod{
+    height:6px;
+    background:#545c50;
+    flex:1;
+    min-width:16px;
+    margin:0 -2px;
+  }
+
+  /* ---------- NAV / TABS ---------- */
+  .shell{max-width:760px;margin:0 auto;padding:0 1.1rem;}
+  .tabbar{
+    display:flex;
+    gap:0.5rem;
+    margin:1.4rem 0 1.1rem;
+    flex-wrap:wrap;
+  }
+  .tab{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    letter-spacing:0.04em;
+    padding:0.55rem 1rem;
+    border-radius:999px;
+    border:1.5px solid var(--line);
+    background:transparent;
+    cursor:pointer;
+    color:var(--ink);
+  }
+  .tab.active{
+    background:var(--ink);
+    color:var(--paper);
+    border-color:var(--ink);
+  }
+
+  section.panel{display:none;}
+  section.panel.active{display:block;}
+
+  /* ---------- DAY CARD ---------- */
+  .day-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:14px;
+    margin-bottom:1rem;
+    overflow:hidden;
+  }
+  .day-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:1rem 1.1rem;
+    cursor:pointer;
+    gap:0.8rem;
+  }
+  .day-head-left{display:flex;align-items:baseline;gap:0.6rem;}
+  .day-name{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.05rem;}
+  .day-sub{font-size:0.82rem;color:#6b6f64;}
+  .day-status{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.68rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:0.28rem 0.6rem;
+    border-radius:999px;
+    background:var(--paper-dim);
+    color:#6b6f64;
+    white-space:nowrap;
+  }
+  .day-status.complete{background:var(--sage);color:#fff;}
+  .day-body{
+    border-top:1px solid var(--line);
+    padding:0.3rem 1.1rem 1rem;
+  }
+  .day-body.collapsed{display:none;}
+
+  .ex-row{
+    display:flex;
+    align-items:flex-start;
+    gap:0.7rem;
+    padding:0.7rem 0;
+    border-bottom:1px dashed var(--line);
+  }
+  .ex-row:last-child{border-bottom:none;}
+  .ex-check{
+    width:22px;height:22px;
+    border-radius:6px;
+    border:2px solid #b7bcae;
+    flex-shrink:0;
+    margin-top:0.15rem;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    background:#fff;
+  }
+  .ex-check.checked{background:var(--sage);border-color:var(--sage-deep);}
+  .ex-check.checked::after{
+    content:"";
+    width:6px;height:10px;
+    border:solid #fff;
+    border-width:0 2px 2px 0;
+    transform:rotate(45deg) translate(-1px,-1px);
+  }
+  .ex-info{flex:1;}
+  .ex-name{font-weight:600;font-size:0.95rem;}
+  .ex-name.done{text-decoration:line-through;color:#9a9d92;}
+  .ex-meta{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.76rem;
+    color:#6b6f64;
+    margin-top:0.15rem;
+  }
+  .ex-desc{
+    font-size:0.84rem;
+    color:#4a4d43;
+    margin-top:0.35rem;
+    line-height:1.45;
+    padding-left:0.7rem;
+    border-left:2px solid var(--paper-dim);
+  }
+
+  .day-footer{
+    display:flex;justify-content:space-between;align-items:center;
+    padding-top:0.7rem;
+  }
+  .progress-mini{font-size:0.78rem;color:#6b6f64;font-family:'IBM Plex Mono',monospace;}
+
+  /* ---------- SECTION HEADS ---------- */
+  .section-head{margin:2.2rem 0 0.9rem;}
+  .section-head .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.7rem;letter-spacing:0.12em;text-transform:uppercase;
+    color:var(--clay);
+  }
+  .section-head h2{font-size:1.4rem;margin:0.25rem 0 0.3rem;}
+  .section-head p{margin:0;color:#5a5e53;font-size:0.92rem;line-height:1.5;}
+
+  /* ---------- NUTRITION ---------- */
+  .meal-grid{display:grid;gap:0.85rem;grid-template-columns:1fr;}
+  @media(min-width:640px){.meal-grid{grid-template-columns:1fr 1fr;}}
+  .meal-card{
+    background:var(--ink);
+    color:var(--paper);
+    border-radius:14px;
+    padding:1.1rem 1.2rem;
+  }
+  .meal-card h3{
+    margin:0 0 0.5rem;
+    font-size:1rem;
+    color:var(--gold-soft);
+  }
+  .meal-card ul{margin:0;padding-left:1.1rem;font-size:0.88rem;line-height:1.55;color:#dfe2d8;}
+  .meal-card .ex{
+    margin-top:0.6rem;font-size:0.8rem;color:#9aa398;font-style:italic;
+  }
+
+  .rule-grid{display:grid;gap:0.7rem;margin-top:0.9rem;}
+  @media(min-width:640px){.rule-grid{grid-template-columns:1fr 1fr 1fr;}}
+  .rule-card{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:0.9rem 1rem;
+    background:#fff;
+  }
+  .rule-card .num{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--gold);
+    font-weight:600;
+    font-size:0.78rem;
+  }
+  .rule-card p{margin:0.3rem 0 0;font-size:0.86rem;line-height:1.45;color:#3a3d34;}
+
+  .tags{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.9rem;}
+  .tag{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.72rem;
+    padding:0.3rem 0.6rem;
+    border-radius:999px;
+  }
+  .tag.good{background:rgba(110,138,114,0.16);color:var(--sage-deep);}
+  .tag.bad{background:rgba(163,75,51,0.14);color:var(--clay);}
+
+  /* ---------- CARDIO / BIKE ---------- */
+  .cardio-card{
+    background:#fff;border:1px solid var(--line);border-radius:14px;
+    padding:1.1rem 1.2rem;margin-bottom:1rem;
+  }
+  .cardio-row{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;}
+  .log-form{display:flex;gap:0.5rem;margin-top:0.9rem;flex-wrap:wrap;}
+  .log-form input{
+    width:100px;padding:0.5rem 0.6rem;border-radius:8px;border:1.5px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;font-size:0.85rem;
+  }
+  .log-form button, .btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:0.78rem;
+    background:var(--ink);color:var(--paper);
+    border:none;border-radius:999px;
+    padding:0.55rem 1.05rem;cursor:pointer;
+  }
+  .btn.ghost{background:transparent;color:var(--clay);border:1.5px solid var(--clay);}
+  .log-list{margin-top:0.8rem;font-size:0.85rem;color:#5a5e53;}
+  .log-list div{padding:0.3rem 0;border-bottom:1px dashed var(--line);display:flex;justify-content:space-between;}
+
+  footer{
+    text-align:center;padding:2.4rem 1rem 3rem;
+    color:#8a8d80;font-size:0.8rem;line-height:1.6;
+  }
+  .reset-bar{
+    display:flex;justify-content:flex-end;margin-top:1rem;
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="shell">
+    <p class="hero-eyebrow">Programme personnel — 44 ans · préménopause</p>
+    <h1>Force &amp; Équilibre</h1>
+    <p>Trois séances par semaine, un plan nutritionnel simple, et ton vélo d'appartement en renfort. Coche au fur et à mesure — la barre se charge quand la semaine est bouclée.</p>
+
+    <div class="barbell-wrap">
+      <div class="barbell-label" id="barbell-label">0 / 3 séances cette semaine</div>
+      <div class="barbell">
+        <div class="bar-rod"></div>
+        <div class="plate" id="plate-0"><span>1</span></div>
+        <div class="plate" id="plate-1"><span>2</span></div>
+        <div class="plate" id="plate-2"><span>3</span></div>
+        <div class="bar-rod" style="flex:0.3"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="shell">
+
+  <div class="tabbar">
+    <button class="tab active" data-tab="maison">Programme maison</button>
+    <button class="tab" data-tab="salle">Programme salle</button>
+  </div>
+
+  <section class="panel active" id="panel-maison"></section>
+  <section class="panel" id="panel-salle"></section>
+
+  <div class="reset-bar">
+    <button class="btn ghost" id="reset-week">Nouvelle semaine</button>
+  </div>
+
+  <div class="section-head">
+    <p class="eyebrow">Cardio</p>
+    <h2>Vélo d'appartement</h2>
+    <p>Vendredi : remplace le cardio de fin de séance (15–20 min, intensité modérée). Les autres jours de repos : 20–30 min à la place de la marche. Repère simple : tu peux parler par phrases courtes, pas chanter.</p>
+  </div>
+
+  <div class="cardio-card">
+    <div class="cardio-row">
+      <div>
+        <div class="ex-name">Journal des séances vélo</div>
+        <div class="ex-meta">1 à 2x/semaine, ajoute du fractionné léger une fois à l'aise (1 min soutenu / 2 min tranquille, x6-8)</div>
+      </div>
+    </div>
+    <div class="log-form">
+      <input type="number" id="bike-min" placeholder="minutes" min="1">
+      <button id="bike-add">Ajouter une séance</button>
+    </div>
+    <div class="log-list" id="bike-log"></div>
+  </div>
+
+  <div class="section-head">
+    <p class="eyebrow">Nutrition</p>
+    <h2>Programme alimentaire</h2>
+    <p>Trois principes prioritaires : assez de protéines, un déficit calorique modéré, moins de sucre transformé. Ce n'est pas un régime chiffré — une trame à ajuster.</p>
+  </div>
+
+  <div class="meal-grid">
+    <div class="meal-card">
+      <h3>Petit-déjeuner</h3>
+      <ul>
+        <li>Protéines : œufs, skyr, fromage blanc, yaourt grec</li>
+        <li>Glucides complexes : flocons d'avoine, pain complet</li>
+        <li>Bons lipides : amandes, avocat</li>
+      </ul>
+      <div class="ex">Ex. 2 œufs + pain complet + amandes</div>
+    </div>
+    <div class="meal-card">
+      <h3>Déjeuner</h3>
+      <ul>
+        <li>Protéine (120–150g) : poulet, poisson, œufs, tofu, légumineuses</li>
+        <li>Légumes à volonté</li>
+        <li>Féculents complets (100–150g cuit) : riz complet, quinoa, patate douce</li>
+        <li>1 c. à soupe d'huile d'olive</li>
+      </ul>
+    </div>
+    <div class="meal-card">
+      <h3>Collation (si besoin)</h3>
+      <ul>
+        <li>Yaourt grec + fruit</li>
+        <li>Ou une poignée d'oléagineux</li>
+        <li>Ou un œuf dur</li>
+      </ul>
+    </div>
+    <div class="meal-card">
+      <h3>Dîner</h3>
+      <ul>
+        <li>Protéine légère : poisson, œufs, volaille</li>
+        <li>Beaucoup de légumes</li>
+        <li>Féculents réduits par rapport au midi</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="rule-grid">
+    <div class="rule-card">
+      <div class="num">01 — Protéines</div>
+      <p>Vise 1,6 à 2g par kg de poids de corps et par jour. Le levier n°1 pour préserver le muscle pendant la perte de poids.</p>
+    </div>
+    <div class="rule-card">
+      <div class="num">02 — Déficit modéré</div>
+      <p>Perte progressive : 0,3 à 0,5 kg/semaine. Un déficit trop fort casse le muscle en même temps que le gras.</p>
+    </div>
+    <div class="rule-card">
+      <div class="num">03 — Timing</div>
+      <p>Protéines à chaque repas, pas seulement le soir. Idéalement un repas protéiné dans les 1–2h après le sport.</p>
+    </div>
+  </div>
+
+  <div class="tags">
+    <span class="tag good">Légumes à chaque repas</span>
+    <span class="tag good">Oméga-3 (poissons gras)</span>
+    <span class="tag good">Calcium &amp; vitamine D</span>
+    <span class="tag good">1,5–2L d'eau/jour</span>
+    <span class="tag bad">Sucres rapides</span>
+    <span class="tag bad">Ultra-transformé</span>
+    <span class="tag bad">Alcool</span>
+  </div>
+
+  <footer>
+    Trame générale, à ajuster selon poids, taille, activité et éventuelles restrictions alimentaires.<br>
+    Pour un suivi chiffré précis, un diététicien reste recommandé, surtout en période de changements hormonaux.
+  </footer>
+</div>
+
+<script>
+const DATA = {
+  maison: [
+    {
+      id:"lun-m", day:"Lundi", sub:"Full body — bas du corps + dos",
+      exercises:[
+        {name:"Squat (poids du corps ou haltères)", meta:"3 x 12 · repos 60s", desc:"Pieds largeur épaules, descends comme pour t'asseoir sur une chaise, dos droit, genoux dans l'axe des pieds sans dépasser les orteils."},
+        {name:"Rowing élastique (dos)", meta:"3 x 12 · repos 60s", desc:"Élastique fixé devant toi à hauteur de poitrine, tire les coudes vers l'arrière en serrant les omoplates, buste stable et gainé."},
+        {name:"Fentes avant alternées", meta:"3 x 10/jambe · repos 60s", desc:"Grand pas en avant, descends jusqu'à ce que les deux genoux forment un angle de 90°, reviens en poussant sur le talon avant, puis alterne."},
+        {name:"Soulevé de terre jambes tendues (haltères)", meta:"3 x 10 · repos 60s", desc:"Jambes légèrement fléchies, penche le buste en avant en gardant le dos plat, haltères qui glissent près des tibias, remonte en poussant les hanches."},
+        {name:"Gainage planche", meta:"3 x 20-30s · repos 45s", desc:"Appui sur avant-bras et pointes de pieds, corps aligné des épaules aux talons, abdos et fessiers contractés, sans creuser le bas du dos."},
+      ]
+    },
+    {
+      id:"mer-m", day:"Mercredi", sub:"Full body — haut du corps + gainage",
+      exercises:[
+        {name:"Développé épaules haltères", meta:"3 x 12 · repos 60s", desc:"Assise ou debout, pousse les haltères au-dessus de la tête jusqu'à quasi extension des bras, sans cambrer le bas du dos."},
+        {name:"Pompes (sur genoux si besoin)", meta:"3 x 8-12 · repos 60s", desc:"Mains légèrement plus larges que les épaules, corps aligné, descends poitrine vers le sol coudes à 45°, remonte en poussant le sol."},
+        {name:"Élévations latérales élastique", meta:"3 x 15 · repos 45s", desc:"Debout sur l'élastique, bras presque tendus, lève-les sur les côtés jusqu'à hauteur d'épaule, contrôle la descente sans à-coup."},
+        {name:"Curl biceps haltères", meta:"3 x 12 · repos 45s", desc:"Coudes fixes le long du corps, remonte les haltères en pliant les avant-bras, sans balancer le buste."},
+        {name:"Gainage latéral (chaque côté)", meta:"3 x 20s · repos 45s", desc:"Appui sur un avant-bras et le côté du pied, corps aligné en ligne droite, hanche ne touche pas le sol."},
+        {name:"Crunch + relevé de jambes", meta:"3 x 15 · repos 45s", desc:"Dos au sol, remonte les épaules en contractant les abdos (pas de traction sur la nuque), puis relève les jambes tendues vers le plafond."},
+      ]
+    },
+    {
+      id:"ven-m", day:"Vendredi", sub:"Full body — fessiers/jambes + cardio",
+      exercises:[
+        {name:"Squat sumo (haltère tenue devant)", meta:"3 x 12 · repos 60s", desc:"Pieds plus larges que les épaules, pointes vers l'extérieur, haltère tenue à deux mains devant toi, descends en poussant les genoux vers l'extérieur."},
+        {name:"Pont fessier", meta:"3 x 15 · repos 60s", desc:"Allongée sur le dos, pieds à plat au sol proches des fessiers, pousse les hanches vers le haut en serrant les fessiers, redescends sans reposer complètement."},
+        {name:"Extension jambe arrière élastique", meta:"3 x 12/jambe · repos 45s", desc:"À quatre pattes ou debout, élastique autour de la cheville, tends la jambe vers l'arrière en contractant le fessier, sans cambrer le dos."},
+        {name:"Mollets debout", meta:"3 x 15 · repos 30s", desc:"Monte sur la pointe des pieds le plus haut possible, contrôle la descente, prends appui sur un mur si besoin d'équilibre."},
+        {name:"Gainage planche + variantes", meta:"3 x 30s · repos 45s", desc:"Planche classique, puis varie avec une levée de bras ou de jambe alternée pour augmenter la difficulté."},
+        {name:"Cardio léger (corde, vélo, marche rapide)", meta:"10-15 min", desc:"Intensité où tu peux encore parler par phrases courtes, sans être essoufflée au point de ne plus pouvoir échanger."},
+      ]
+    },
+  ],
+  salle: [
+    {
+      id:"lun-s", day:"Lundi", sub:"Bas du corps + dos",
+      exercises:[
+        {name:"Presse à cuisses (machine)", meta:"3 x 12 · repos 60s", desc:"Pieds largeur bassin sur la plateforme, descends jusqu'à 90° aux genoux sans les verrouiller en fin de poussée."},
+        {name:"Tirage horizontal (machine à câble)", meta:"3 x 12 · repos 60s", desc:"Buste droit, tire la poignée vers le ventre en serrant les omoplates, reviens en contrôlant l'extension des bras."},
+        {name:"Fentes avec haltères", meta:"3 x 10/jambe · repos 60s", desc:"Un haltère dans chaque main, grand pas en avant, descends jusqu'à 90° aux deux genoux, reviens et alterne."},
+        {name:"Soulevé de terre jambes tendues (barre légère/haltères)", meta:"3 x 10 · repos 60s", desc:"Dos plat, charge proche des jambes, le mouvement vient d'une bascule du bassin plus que d'une flexion du dos."},
+        {name:"Gainage planche", meta:"3 x 20-30s · repos 45s", desc:"Corps aligné des épaules aux talons, gainage complet du buste, respiration régulière."},
+      ]
+    },
+    {
+      id:"mer-s", day:"Mercredi", sub:"Haut du corps + gainage",
+      exercises:[
+        {name:"Développé épaules machine ou haltères", meta:"3 x 12 · repos 60s", desc:"Pousse vers le haut jusqu'à quasi extension des bras, sans cambrer le bas du dos, contrôle la descente."},
+        {name:"Développé couché machine ou banc + haltères", meta:"3 x 10-12 · repos 60s", desc:"Barre ou haltères descendus à hauteur de poitrine, pousse vers le haut sans bloquer complètement les coudes."},
+        {name:"Poulie haute (dos)", meta:"3 x 12 · repos 60s", desc:"Tire la barre vers le haut de la poitrine, coudes vers le bas et vers l'arrière, buste stable."},
+        {name:"Élévations latérales haltères", meta:"3 x 15 · repos 45s", desc:"Bras légèrement fléchis, lève jusqu'à hauteur d'épaule, redescends lentement sans élan."},
+        {name:"Curl biceps haltères", meta:"3 x 12 · repos 45s", desc:"Coudes fixes le long du corps, mouvement contrôlé sans balancer le buste pour tricher."},
+        {name:"Gainage latéral", meta:"3 x 20s/côté · repos 45s", desc:"Appui sur l'avant-bras et le côté du pied, corps aligné, hanche relevée sans s'affaisser."},
+      ]
+    },
+    {
+      id:"ven-s", day:"Vendredi", sub:"Fessiers/jambes + cardio",
+      exercises:[
+        {name:"Squat guidé (Smith machine ou libre léger)", meta:"3 x 12 · repos 60s", desc:"Barre positionnée sur le haut du dos (pas la nuque), descends de façon contrôlée, genoux dans l'axe des pieds."},
+        {name:"Pont fessier avec charge", meta:"3 x 15 · repos 60s", desc:"Barre ou haltère posé sur le bassin, monte en poussant par les talons, serre les fessiers en haut du mouvement."},
+        {name:"Abduction hanches (machine)", meta:"3 x 15 · repos 45s", desc:"Assise, dos calé, pousse les jambes vers l'extérieur contre la résistance, reviens lentement."},
+        {name:"Extension mollets", meta:"3 x 15 · repos 30s", desc:"Monte sur pointes de pieds, marque une pause en haut, redescends lentement sous le niveau de départ."},
+        {name:"Gainage complet (planche + variantes)", meta:"3 x 30s · repos 45s", desc:"Alterne planche classique, planche latérale et variantes dynamiques (levée de bras/jambe) selon ton niveau."},
+        {name:"Cardio (vélo, rameur, tapis incliné)", meta:"15-20 min, intensité modérée", desc:"Intensité régulière et soutenue tout au long de la durée, sans à-coups."},
+      ]
+    },
+  ]
+};
+
+const STORE_KEY = "force-equilibre-state-v1";
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return {checks:{}, bikeLog:[], activeTab:"maison"};
+}
+function saveState(){
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+let state = loadState();
+
+function buildPanel(program){
+  return program.map(day=>{
+    const rows = day.exercises.map((ex,i)=>{
+      const key = day.id+"-"+i;
+      const checked = !!state.checks[key];
+      return `
+        <div class="ex-row">
+          <div class="ex-check ${checked?'checked':''}" data-key="${key}"></div>
+          <div class="ex-info">
+            <div class="ex-name ${checked?'done':''}" data-nametarget="${key}">${ex.name}</div>
+            <div class="ex-meta">${ex.meta}</div>
+            ${ex.desc ? `<div class="ex-desc">${ex.desc}</div>` : ''}
+          </div>
+        </div>`;
+    }).join("");
+    const total = day.exercises.length;
+    const done = day.exercises.filter((ex,i)=>state.checks[day.id+"-"+i]).length;
+    const complete = done===total;
+    return `
+      <div class="day-card" data-dayid="${day.id}">
+        <div class="day-head" data-toggle="${day.id}">
+          <div class="day-head-left">
+            <div class="day-name">${day.day}</div>
+            <div class="day-sub">${day.sub}</div>
+          </div>
+          <div class="day-status ${complete?'complete':''}" id="status-${day.id}">${complete?'Terminée':done+'/'+total}</div>
+        </div>
+        <div class="day-body" id="body-${day.id}">
+          ${rows}
+          <div class="day-footer">
+            <div class="progress-mini" id="progress-${day.id}">${done} / ${total} exercices</div>
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+function render(){
+  document.getElementById("panel-maison").innerHTML = buildPanel(DATA.maison);
+  document.getElementById("panel-salle").innerHTML = buildPanel(DATA.salle);
+  attachDayEvents();
+  updateBarbell();
+  renderBikeLog();
+}
+
+function attachDayEvents(){
+  document.querySelectorAll(".ex-check").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const key = el.dataset.key;
+      state.checks[key] = !state.checks[key];
+      saveState();
+      render();
+    });
+  });
+  document.querySelectorAll("[data-toggle]").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const id = el.dataset.toggle;
+      const body = document.getElementById("body-"+id);
+      body.classList.toggle("collapsed");
+    });
+  });
+}
+
+function dayComplete(day){
+  return day.exercises.every((ex,i)=>state.checks[day.id+"-"+i]);
+}
+
+function updateBarbell(){
+  // Count complete days across the active program only (avoids double counting)
+  const active = state.activeTab === "salle" ? DATA.salle : DATA.maison;
+  const completedCount = active.filter(dayComplete).length;
+  for(let i=0;i<3;i++){
+    const plate = document.getElementById("plate-"+i);
+    plate.classList.toggle("done", i < completedCount);
+  }
+  document.getElementById("barbell-label").textContent = completedCount + " / 3 séances cette semaine";
+}
+
+function renderBikeLog(){
+  const list = document.getElementById("bike-log");
+  if(state.bikeLog.length===0){
+    list.innerHTML = `<div style="color:#9a9d92;">Aucune séance enregistrée cette semaine.</div>`;
+    return;
+  }
+  list.innerHTML = state.bikeLog.map((m,i)=>`
+    <div>
+      <span>Séance vélo — ${m} min</span>
+      <span class="mono" style="cursor:pointer;color:#a34b33;" data-removebike="${i}">retirer</span>
+    </div>`).join("");
+  list.querySelectorAll("[data-removebike]").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      state.bikeLog.splice(parseInt(el.dataset.removebike),1);
+      saveState();
+      renderBikeLog();
+    });
+  });
+}
+
+document.getElementById("bike-add").addEventListener("click", ()=>{
+  const input = document.getElementById("bike-min");
+  const val = parseInt(input.value);
+  if(val && val>0){
+    state.bikeLog.push(val);
+    saveState();
+    input.value="";
+    renderBikeLog();
+  }
+});
+
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    const target = tab.dataset.tab;
+    state.activeTab = target;
+    saveState();
+    document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+    document.getElementById("panel-"+target).classList.add("active");
+    updateBarbell();
+  });
+});
+
+document.getElementById("reset-week").addEventListener("click", ()=>{
+  if(confirm("Réinitialiser toutes les cases de la semaine ?")){
+    state.checks = {};
+    saveState();
+    render();
+  }
+});
+
+// init active tab UI from stored state
+if(state.activeTab === "salle"){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.querySelector('.tab[data-tab="salle"]').classList.add("active");
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("active"));
+  document.getElementById("panel-salle").classList.add("active");
+}
+
+render();
+</script>
+</body>
+</html>
